@@ -14,7 +14,7 @@ for(const name of cases){const base=path.join(root,name);fs.mkdirSync(path.join(
   if(name==='approved-value')S[3][2].value='2.2k';
   if(name==='locked-break')B[2][2].x=80;
   if(name==='network-change'){S[5][2].name='GND';B[4][2].width=6;}
-  const write=(file,arr)=>{let lines=arr.map((r,i)=>record(...r,name==='noise-only'?i+100:i+1));if(name==='noise-only')lines=lines.reverse();if(name==='malformed'&&file===sch)lines.push('{"type":"ATTR"}||{broken|');fs.writeFileSync(path.join(base,file),lines.join('\n')+'\n');};
+  const write=(file,arr)=>{let lines=arr.map((r,i)=>record(...r,name==='noise-only'?i+100:i+1));if(name==='noise-only')lines=[lines[0],...lines.slice(1).reverse()];if(name==='malformed'&&file===sch)lines.push('{"type":"ATTR"}||{broken|');fs.writeFileSync(path.join(base,file),lines.join('\n')+'\n');};
   // Simple JSON project index for testing the documented storage contract.
   fs.writeFileSync(path.join(base,'Demo.eprj3'),JSON.stringify({name:'Demo',description:'Synthetic semantic-diff fixture',schematic:'Power',pcb:'Main'},null,name==='noise-only'?0:2));
   write(sch,S);write(pcb,B);

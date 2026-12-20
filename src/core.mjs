@@ -32,8 +32,9 @@ export function parseRecord(line) {
   const rest=s.slice(end).trim(); let payload=null;
   if(rest) {
     if(!rest.startsWith('||')) throw new Error('expected || before record payload');
-    const tail=rest.slice(2).trim(), stop=jsonEnd(tail); payload=JSON.parse(tail.slice(0,stop));
-    if(!['','|'].includes(tail.slice(stop).trim())) throw new Error('unexpected characters after payload');
+    const tail=rest.slice(2).trim();
+    if(tail!==''&&tail!=='|') {const stop=jsonEnd(tail); payload=JSON.parse(tail.slice(0,stop));
+      if(!['','|'].includes(tail.slice(stop).trim())) throw new Error('unexpected characters after payload');}
   }
   const {ticket, ...cleanHeader}=header; // editor bookkeeping only, never strip inner data
   return {type:header.type, id:header.id==null?null:String(header.id), data:{header:cleanHeader,payload}};
@@ -61,18 +62,27 @@ export function scan(files) {
         put(list,'JSON:@file',{type:'JSON',id:'@file',line:1,data:value},issues,file); continue;
       } catch(e) { if(/\.eprj3$/i.test(file)) {issues.push(problem(file,1,`invalid project index: ${e.message}`)); continue;} }
     }
-    const anonymous=new Map(); let heads=0;
+    const anonymous=new Map(), documents=new Set(); let heads=0, document=null;
+    if(/\.evar$/i.test(file)&&!s.trim())continue; // official empty assembly-variant container
     for(const [i,line] of s.split(/\r?\n/).entries()) {
       if(!line.trim()) continue;
-      try { const r=parseRecord(line); r.line=i+1; if(r.type==='DOCHEAD') heads++;
+      try { const r=parseRecord(line); r.line=i+1;
+        if(r.type==='DOCHEAD') {
+          heads++; const p=r.data.payload;
+          if(!obj(p)||typeof p.docType!=='string')throw new Error('DOCHEAD lacks docType');
+          document=p.docType+':'+(p.uuid??'@single');
+          if(documents.has(document))throw new Error('duplicate document '+document);
+          documents.add(document);
+        } else if(document===null)throw new Error('record before DOCHEAD');
+        r.document=document;
         let key;
         if(r.id!==null) key=`${r.type}:${r.id}`;
         else if(r.type==='DOCHEAD'||r.type==='META') key=`${r.type}:@singleton`;
         else { const fingerprint=`${r.type}:@anonymous:${stable(r.data)}`; const n=(anonymous.get(fingerprint)||0)+1; anonymous.set(fingerprint,n); key=fingerprint+':'+n; }
-        put(list,key,r,issues,file);
+        put(list,document+'|'+key,r,issues,file);
       } catch(e) {issues.push(problem(file,i+1,e.message));}
     }
-    if(SOURCE.test(file)&&heads!==1) issues.push(problem(file,null,`expected exactly one DOCHEAD; found ${heads}`));
+    if(SOURCE.test(file)&&heads===0) issues.push(problem(file,null,'missing DOCHEAD'));
     if(!list.size) issues.push(problem(file,null,'no readable records'));
   }
   if(!names.some(p=>SOURCE.test(p))) issues.push(problem('(project)',null,'no supported schematic, PCB, or panel source file'));
@@ -84,7 +94,7 @@ function fields(a,b,p='') {
   if(obj(a)&&obj(b)) return [...new Set([...Object.keys(a),...Object.keys(b)])].sort().flatMap(k=>fields(own(a,k)?a[k]:undefined,own(b,k)?b[k]:undefined,p+'/'+escPointer(k)));
   return [{path:p||'/',before:a===undefined?null:a,after:b===undefined?null:b,beforePresent:a!==undefined,afterPresent:b!==undefined}];
 }
-function ruleMatch(rule,c) {return rule.file===c.file&&rule.id===c.id&&(!rule.type||rule.type===c.type);}
+function ruleMatch(rule,c) {return rule.file===c.file&&rule.id===c.id&&(!rule.type||rule.type===c.type)&&(!rule.document||rule.document===c.document);}
 export function validatePolicy(policy={}) {
   if(!obj(policy)) throw new Error('policy must be an object');
   for(const k of Object.keys(policy)) if(!['locked','allow'].includes(k)) throw new Error('unknown policy field '+k);
@@ -93,20 +103,40 @@ export function validatePolicy(policy={}) {
     if(!Array.isArray(policy[k]))throw new Error(`${k} must be an array`);
     for(const r of policy[k]) {
       if(!obj(r)||!safePath(r.file)||typeof r.id!=='string'||!r.id||r.type!==undefined&&typeof r.type!=='string') throw new Error(`invalid ${k} rule`);
-      if(Object.keys(r).some(f=>!['file','id','type',...(k==='allow'?['fields']:[])].includes(f))) throw new Error(`unknown field in ${k} rule`);
+      if(r.document!==undefined&&typeof r.document!=='string')throw new Error('document must be a string');
+      if(Object.keys(r).some(f=>!['file','id','type','document',...(k==='allow'?['fields']:[])].includes(f))) throw new Error(`unknown field in ${k} rule`);
       if(k==='allow'&&(!Array.isArray(r.fields)||!r.fields.length||r.fields.some(f=>typeof f!=='string'||!f.startsWith('/'))))throw new Error('allow must specify exact JSON-pointer fields');
     }
   }
   return {locked:policy.locked||[],allow:policy.allow||[]};
 }
-function classify(change,policy,old,newer) {
+function classify(change,policy,old,newer,protectedParent=false) {
   if(old?.data?.payload?.locked===true || old?.data?.header?.locked===true || policy.locked.some(r=>ruleMatch(r,change))) return ['BLOCK','LOCKED_CHANGED','锁定记录被改变；必须恢复或重新定义基线。'];
+  if(protectedParent) return ['BLOCK','LOCKED_CHILD_CHANGED','锁定对象的直接下属记录发生变化；禁止借由属性记录绕过锁定约束。'];
   if(change.action==='FILE_REMOVED') return ['BLOCK','DOCUMENT_REMOVED','受支持的工程文件被删除。'];
   if(change.action==='REMOVED') return ['REVIEW','RECORD_REMOVED','记录删除可能改变功能、连接或装配，需确认。'];
   if(change.id!==null&&change.action==='MODIFIED'&&policy.allow.some(r=>ruleMatch(r,change)&&change.fields.every(f=>r.fields.includes(f.path)))) return ['PASS','EXPLICIT_ALLOW','全部变更字段均在明确放行清单内。'];
   if(change.action==='FILE_ADDED') return ['REVIEW','DOCUMENT_ADDED','新增工程文件需要复核。'];
   if(/^(COMPONENT|ATTR|WIRE|NETLABEL|PORT|PIN|PAD|VIA|LINE|TRACK|COPPER|POLYGON|REGION|RULE|BOARDOUTLINE|JSON)/i.test(change.type))return ['REVIEW','ENGINEERING_CHANGE','涉及器件、网络、几何或设置，需核对影响与原生检查。'];
   return ['REVIEW','UNCLASSIFIED_CHANGE','未知或普通图元发生变化；保守地要求人工复核。'];
+}
+const payload=r=>obj(r?.data?.payload)?r.data.payload:{};
+function context(change,old,newer,oldRecords,newRecords,policy) {
+  const parentIds=[...new Set([payload(old).parentId,payload(newer).parentId].filter(x=>typeof x==='string'&&x))];
+  const netNames=r=>{const p=payload(r);return [p.netName,p.net,...(r?.type==='NETLABEL'?[p.name]:[]),...(r?.type==='ATTR'&&p.key==='NET'?[p.value]:[])].filter(n=>typeof n==='string'&&n);};
+  const nets=[...new Set([...netNames(old),...netNames(newer)])];
+  const refs=new Map();let protectedParent=false;
+  // A one-hop evidence index within the same document, not a connectivity solver.
+  for(const [side,records] of [['baseline',oldRecords],['candidate',newRecords]])for(const r of records.values()) {
+    if(r.document!==change.document||r.id===change.id&&r.type===change.type)continue;
+    let relation=null;
+    if(parentIds.includes(r.id)){
+      relation='PARENT';if(side==='baseline'&&(payload(r).locked===true||policy.locked.some(x=>ruleMatch(x,{file:change.file,type:r.type,id:r.id,document:r.document}))))protectedParent=true;
+    } else if(change.id!==null&&payload(r).parentId===change.id)relation='CHILD';
+    else if(nets.some(n=>netNames(r).includes(n)))relation='SAME_NET_LABEL';
+    if(relation){const key=`${relation}:${r.type}:${r.id??r.line}`;if(!refs.has(key)||side==='candidate')refs.set(key,{relation,side,type:r.type,id:r.id,line:r.line,document:r.document});}
+  }
+  return {protectedParent,related:[...refs.values()].slice(0,20),relatedCount:refs.size,netNames:nets};
 }
 export function compare(before,after,rawPolicy={}) {
   const policy=validatePolicy(rawPolicy), a=scan(before), b=scan(after), changes=[];
@@ -120,14 +150,19 @@ export function compare(before,after,rawPolicy={}) {
     for(const key of [...new Set([...old.keys(),...newer.keys()])].sort()) {
       const x=old.get(key), y=newer.get(key); if(x&&y&&stable(x.data)===stable(y.data))continue;
       const r=x||y;
-      const change={file,type:r.type,id:r.id??(r.type==='JSON'?'@file':null),action:!x?'ADDED':!y?'REMOVED':'MODIFIED',beforeLine:x?.line??null,afterLine:y?.line??null,fields:fields(x?.data,y?.data)};
-      [change.severity,change.rule,change.reason]=classify(change,policy,x,y); changes.push(change);
+      const change={file,document:r.document??null,type:r.type,id:r.id??(r.type==='JSON'?'@file':null),action:!x?'ADDED':!y?'REMOVED':'MODIFIED',beforeLine:x?.line??null,afterLine:y?.line??null,fields:fields(x?.data,y?.data)};
+      const ctx=context(change,x,y,old,newer,policy);change.related=ctx.related;change.relatedCount=ctx.relatedCount;change.netNames=ctx.netNames;
+      [change.severity,change.rule,change.reason]=classify(change,policy,x,y,ctx.protectedParent); changes.push(change);
     }
   }
   // A stale lock is a policy error rather than a deceptively green gate.
   for(const lock of policy.locked) {
-    const hits=[...(a.records.get(lock.file)?.values()||[])].filter(r=>r.id===lock.id&&(!lock.type||r.type===lock.type));
+    const hits=[...(a.records.get(lock.file)?.values()||[])].filter(r=>r.id===lock.id&&(!lock.type||r.type===lock.type)&&(!lock.document||r.document===lock.document));
     if(hits.length!==1)issues.push({file:lock.file,line:null,side:'policy',reason:`lock ${lock.id} matches ${hits.length} baseline records`});
+  }
+  for(const allow of policy.allow) {
+    const hits=[...(a.records.get(allow.file)?.values()||[])].filter(r=>r.id===allow.id&&(!allow.type||r.type===allow.type)&&(!allow.document||r.document===allow.document));
+    if(hits.length!==1)issues.push({file:allow.file,line:null,side:'policy',reason:`allow ${allow.id} matches ${hits.length} baseline records`});
   }
   const counts={BLOCK:0,REVIEW:0,PASS:0}; for(const c of changes) counts[c.severity]++;
   counts.BLOCK+=issues.length;
@@ -142,7 +177,7 @@ export function markdown(report) {
   lines.push('','## 记录变化','| 等级 | 路径 | 类型 / ID | 操作 | 前 / 后行号 | 规则 |','|---|---|---|---|---|---|');
   for(const c of report.changes)lines.push(`| ${c.severity} | ${clean(c.file)} | ${clean(c.type)} / ${clean(c.id)} | ${c.action} | ${clean(c.beforeLine)} / ${clean(c.afterLine)} | ${c.rule} |`);
   if(!report.changes.length)lines.push('| — | 无语义变化 | — | — | — | — |');
-  for(const c of report.changes){lines.push('',`### ${clean(c.file)} · ${clean(c.type)} / ${clean(c.id)}`,c.reason);for(const f of c.fields)lines.push(`- ${clean(f.path)}: ${f.beforePresent?value(f.before):'(不存在)'} → ${f.afterPresent?value(f.after):'(不存在)'}`);}
+  for(const c of report.changes){lines.push('',`### ${clean(c.file)} · ${clean(c.type)} / ${clean(c.id)}`,c.reason);for(const f of c.fields)lines.push(`- ${clean(f.path)}: ${f.beforePresent?value(f.before):'(不存在)'} → ${f.afterPresent?value(f.after):'(不存在)'}`);if(c.relatedCount)lines.push(`- One-hop related records: ${c.relatedCount} (up to 20 shown; not connectivity proof)`,...c.related.map(r=>`  - ${r.relation} · ${clean(r.type)} / ${clean(r.id)} (${r.side} line ${r.line})`));}
   lines.push('','## 未纳入范围的文件',`基线：${report.ignored.baseline.map(clean).join(', ')||'无'}`,`候选：${report.ignored.candidate.map(clean).join(', ')||'无'}`,'');
   return lines.join('\n');
 }

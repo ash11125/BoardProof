@@ -1,5 +1,5 @@
+{"type":"DOCHEAD","ticket":100}||{"docType":"PCB"}|
 {"type":"LINE","id":"L1","ticket":104}||{"net":"VCC","layer":1,"width":10,"points":[100,50,150,50]}|
 {"type":"VIA","id":"V1","ticket":103}||{"x":150,"y":90,"net":"GND","diameter":24}|
 {"type":"COMPONENT","id":"J1","ticket":102}||{"locked":true,"x":50,"y":50,"rotation":0}|
 {"type":"META","id":"META","ticket":101}||{"title":"Main"}|
-{"type":"DOCHEAD","ticket":100}||{"docType":"PCB"}|
