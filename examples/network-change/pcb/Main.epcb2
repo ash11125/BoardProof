@@ -1,0 +1,5 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"PCB"}|
+{"type":"META","id":"META","ticket":2}||{"title":"Main"}|
+{"type":"COMPONENT","id":"J1","ticket":3}||{"locked":true,"x":50,"y":50,"rotation":0}|
+{"type":"VIA","id":"V1","ticket":4}||{"x":150,"y":90,"net":"GND","diameter":24}|
+{"type":"LINE","id":"L1","ticket":5}||{"net":"VCC","layer":1,"width":6,"points":[100,50,150,50]}|

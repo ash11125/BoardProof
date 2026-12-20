@@ -1,0 +1,7 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"SCH_PAGE"}|
+{"type":"META","id":"META","ticket":2}||{"title":"Power"}|
+{"type":"COMPONENT","id":"R1","ticket":3}||{"locked":false,"x":100,"y":200,"rotation":0}|
+{"type":"ATTR","id":"A1","ticket":4}||{"parentId":"R1","key":"Value","value":"1k"}|
+{"type":"ATTR","id":"A2","ticket":5}||{"parentId":"R1","key":"Footprint","value":"R0603"}|
+{"type":"NETLABEL","id":"N1","ticket":6}||{"name":"GND","x":140,"y":200}|
+{"type":"TEXT","id":"T1","ticket":7}||{"text":"Review || note | literal"}|

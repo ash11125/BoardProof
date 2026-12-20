@@ -1,0 +1,19 @@
+{
+  "locked": [
+    {
+      "file": "pcb/Main.epcb2",
+      "id": "J1",
+      "type": "COMPONENT"
+    }
+  ],
+  "allow": [
+    {
+      "file": "sch/Main/Power.esch2",
+      "id": "A1",
+      "type": "ATTR",
+      "fields": [
+        "/payload/value"
+      ]
+    }
+  ]
+}

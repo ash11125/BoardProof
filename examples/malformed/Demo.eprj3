@@ -1,0 +1,6 @@
+{
+  "name": "Demo",
+  "description": "Synthetic semantic-diff fixture",
+  "schematic": "Power",
+  "pcb": "Main"
+}
