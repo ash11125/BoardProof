@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.1.0",
+  "status": "PASS",
+  "counts": {
+    "BLOCK": 0,
+    "REVIEW": 0,
+    "PASS": 0
+  },
+  "issues": [],
+  "changes": [],
+  "ignored": {
+    "baseline": [],
+    "candidate": []
+  },
+  "stats": {
+    "baselineFiles": 6,
+    "candidateFiles": 6,
+    "baselineRecords": 466,
+    "candidateRecords": 466
+  },
+  "scope": "Static semantic comparison only. Does not run native ERC/DRC, prove electrical continuity, or authorize manufacturing."
+}

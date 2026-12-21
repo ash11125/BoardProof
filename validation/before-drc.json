@@ -1,0 +1,137 @@
+{
+  "uuid": "b23a583ed3fbe1b6",
+  "id": "5d3cbdb8d4b54f4b",
+  "saved": true,
+  "width": 10,
+  "net": "SIG",
+  "drc": [
+    {
+      "name": "Clearance Error in the same footprint",
+      "list": [
+        {
+          "name": "SMD Pad to SMD Pad",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Clearance Error in the same footprint",
+              "errorObjType": "SMD Pad to SMD Pad",
+              "ruleName": "copperThickness1oz",
+              "ruleTypeName": "Safe Spacing",
+              "obj1": {
+                "typeName": "SMD Pad",
+                "suffix": "(SIG): R1_2"
+              },
+              "obj2": {
+                "typeName": "SMD Pad",
+                "suffix": "(VCC): R1_1"
+              },
+              "layer": "Top Layer",
+              "explanation": {
+                "str": "{obj1} to {obj2} in the same footprint distance is {minDistance}, should be {shouldBe}",
+                "param": {
+                  "minDistance": "1.6mil",
+                  "shouldBe": ">= 6mil",
+                  "obj1": "Object 1",
+                  "obj2": "object 2",
+                  "type": "ClearanceError"
+                },
+                "errData": {
+                  "globalIndex": "err0",
+                  "position": {
+                    "x": 28.228499999999997,
+                    "y": 30
+                  },
+                  "name": "copperThickness1oz",
+                  "obj1": "a0ee7cd54d8e3d86e3",
+                  "obj1Type": "SMD Pad",
+                  "obj2": "a0ee7cd54d8e3d86e2",
+                  "obj2Type": "SMD Pad",
+                  "minDistance": 0.1579999999999977,
+                  "clearance": 0.59843,
+                  "errorType": "Safe Spacing",
+                  "isInSameComponent": true,
+                  "layerIds": [
+                    1
+                  ],
+                  "obj1Suffix": "(SIG): R1_2",
+                  "obj2Suffix": "(VCC): R1_1"
+                }
+              },
+              "objs": [
+                "a0ee7cd54d8e3d86e3",
+                "a0ee7cd54d8e3d86e2"
+              ],
+              "globalIndex": "err0",
+              "pos": {
+                "x": 28.228499999999997,
+                "y": 30
+              },
+              "parentId": "DRCTab|_|Errors|_|Clearance Error in the same footprint|_|SMD Pad to SMD Pad"
+            }
+          ],
+          "count": 1,
+          "title": [
+            "SMD Pad",
+            "to",
+            "SMD Pad",
+            "(1)"
+          ],
+          "visible": true
+        }
+      ],
+      "visible": true,
+      "count": 1,
+      "title": [
+        "Clearance Error in the same footprint",
+        "(1)"
+      ]
+    },
+    {
+      "name": "Netlist Error",
+      "list": [
+        {
+          "name": "Netlist Error",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Netlist Error",
+              "errorObjType": "Netlist Error",
+              "ruleName": "Import Changes",
+              "ruleTypeName": "Import Changes",
+              "obj1": {
+                "typeName": "Schematic Netlist",
+                "suffix": ""
+              },
+              "obj2": {
+                "typeName": "PCB Netlist",
+                "suffix": ""
+              },
+              "objs": [
+                "err1"
+              ],
+              "explanation": {
+                "str": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+                "param": {}
+              },
+              "globalIndex": "err1",
+              "parentId": "DRCTab|_|Errors|_|Netlist Error|_|Netlist Error"
+            }
+          ],
+          "count": 1,
+          "title": [
+            "Netlist Error",
+            "(1)"
+          ],
+          "visible": true
+        }
+      ],
+      "visible": true,
+      "count": 1,
+      "title": [
+        "Netlist Error",
+        "(1)"
+      ]
+    }
+  ],
+  "filename": "blink.enet"
+}

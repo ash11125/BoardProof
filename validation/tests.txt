@@ -1,0 +1,32 @@
+
+> boardproof-eda@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ format: preserves pipes in quoted payload, drops only outer ticket (0.8386ms)
+✔ noise-only: ticket and order changes produce zero semantic diffs (5.7382ms)
+✔ approved value change: exact JSON-pointer whitelist (4.8978ms)
+✔ same value change without policy requires review (4.5065ms)
+✔ locked component movement blocks even when allowed (4.2807ms)
+✔ new network and trace geometry changes require review (4.141ms)
+✔ malformed source blocks gate with line evidence (3.2412ms)
+✔ duplicate IDs cannot silently override evidence (0.3937ms)
+✔ missing index and deleted files are blocking (0.3214ms)
+✔ stale locks fail closed (0.3596ms)
+✔ policy syntax rejects ambiguous glob and missing fields (0.1934ms)
+✔ markdown preserves before/after and scope disclaimer (3.3151ms)
+✔ MCP root path confinement (0.2344ms)
+✔ official blank project includes multiple embedded documents, tombstone records, and empty evar (15.7105ms)
+✔ official historical blink project: end-to-end from 530 actual records (42.4728ms)
+✔ locked parent blocks an indirect footprint attribute substitution in actual upstream input (12.9119ms)
+✔ trace risk includes actual same-net label evidence (11.4247ms)
+✔ CLI integration matches gate exit codes (286.2808ms)
+✔ MCP legacy stdio handshake, tool list, report and denied traversal (68.7391ms)
+✔ offline HTML loads the real project demo, changes cases, and handles invalid policy (77.2375ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 555.3584

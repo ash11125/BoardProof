@@ -1,0 +1,45 @@
+[
+  {
+    "cmd": "node cli.mjs compare validation/before validation/after",
+    "exit": 2,
+    "status": "REVIEW",
+    "counts": {
+      "BLOCK": 0,
+      "REVIEW": 3,
+      "PASS": 0
+    },
+    "trace": "REVIEW"
+  },
+  {
+    "cmd": "node cli.mjs compare validation/before validation/after --policy validation/lock.json",
+    "exit": 3,
+    "status": "BLOCK",
+    "counts": {
+      "BLOCK": 1,
+      "REVIEW": 2,
+      "PASS": 0
+    },
+    "trace": "BLOCK"
+  },
+  {
+    "cmd": "node cli.mjs compare validation/before validation/after --policy validation/allow-width.json",
+    "exit": 2,
+    "status": "REVIEW",
+    "counts": {
+      "BLOCK": 0,
+      "REVIEW": 2,
+      "PASS": 1
+    },
+    "trace": "PASS"
+  },
+  {
+    "cmd": "node cli.mjs compare validation/before validation/before",
+    "exit": 0,
+    "status": "PASS",
+    "counts": {
+      "BLOCK": 0,
+      "REVIEW": 0,
+      "PASS": 0
+    }
+  }
+]

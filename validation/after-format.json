@@ -1,0 +1,177 @@
+{
+  "ok": false,
+  "input": {
+    "kind": "file",
+    "bytes": 62665,
+    "records": 267,
+    "bom": false,
+    "crlf": false,
+    "path": "after128/pcb/PCB1.epcb2"
+  },
+  "docs": [
+    {
+      "index": 0,
+      "uuid": "adcd048a65fd5b86",
+      "docType": "SYMBOL",
+      "records": 15,
+      "atoms": 14,
+      "deleted": false,
+      "startLine": 1
+    },
+    {
+      "index": 1,
+      "uuid": "bf65bd99e2012fff",
+      "docType": "SYMBOL",
+      "records": 15,
+      "atoms": 14,
+      "deleted": false,
+      "startLine": 16
+    },
+    {
+      "index": 2,
+      "uuid": "b157e921d148c061",
+      "docType": "FOOTPRINT",
+      "records": 30,
+      "atoms": 29,
+      "deleted": false,
+      "startLine": 31
+    },
+    {
+      "index": 3,
+      "uuid": "ddff899fc0632ab4",
+      "docType": "FOOTPRINT",
+      "records": 30,
+      "atoms": 29,
+      "deleted": false,
+      "startLine": 61
+    },
+    {
+      "index": 4,
+      "uuid": "20182ce66ce90f36",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 91
+    },
+    {
+      "index": 5,
+      "uuid": "b02c92de66f189fd",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 93
+    },
+    {
+      "index": 6,
+      "uuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "records": 173,
+      "atoms": 170,
+      "deleted": false,
+      "startLine": 95
+    }
+  ],
+  "summary": {
+    "error": 5,
+    "warning": 0,
+    "info": 1,
+    "byCode": {
+      "SCHEMA_REQUIRED": 5,
+      "REF_UNVERIFIABLE": 1
+    }
+  },
+  "problems": [
+    {
+      "severity": "error",
+      "code": "SCHEMA_REQUIRED",
+      "message": "缺少必填字段 \"preferenceConfig\"",
+      "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+      "field": "preferenceConfig",
+      "docIndex": 6,
+      "docUuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "recordIndex": 227,
+      "fileLine": 228,
+      "offset": 53463,
+      "type": "PREFERENCE",
+      "id": "PREFERENCE"
+    },
+    {
+      "severity": "error",
+      "code": "SCHEMA_REQUIRED",
+      "message": "缺少必填字段 \"display\"",
+      "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+      "field": "display",
+      "docIndex": 6,
+      "docUuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "recordIndex": 232,
+      "fileLine": 233,
+      "offset": 55409,
+      "type": "PRIMITIVE",
+      "id": "[\"PRIMITIVE\",\"DRC\",0]"
+    },
+    {
+      "severity": "error",
+      "code": "SCHEMA_REQUIRED",
+      "message": "缺少必填字段 \"display\"",
+      "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+      "field": "display",
+      "docIndex": 6,
+      "docUuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "recordIndex": 233,
+      "fileLine": 234,
+      "offset": 55498,
+      "type": "PRIMITIVE",
+      "id": "[\"PRIMITIVE\",\"PROHIBITEDREGION\",0]"
+    },
+    {
+      "severity": "error",
+      "code": "SCHEMA_REQUIRED",
+      "message": "缺少必填字段 \"display\"",
+      "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+      "field": "display",
+      "docIndex": 6,
+      "docUuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "recordIndex": 234,
+      "fileLine": 235,
+      "offset": 55600,
+      "type": "PRIMITIVE",
+      "id": "[\"PRIMITIVE\",\"BOARDSHAPE\",0]"
+    },
+    {
+      "severity": "error",
+      "code": "SCHEMA_REQUIRED",
+      "message": "缺少必填字段 \"display\"",
+      "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+      "field": "display",
+      "docIndex": 6,
+      "docUuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "recordIndex": 235,
+      "fileLine": 236,
+      "offset": 55696,
+      "type": "PRIMITIVE",
+      "id": "[\"PRIMITIVE\",\"PARTITION\",0]"
+    },
+    {
+      "severity": "info",
+      "code": "REF_UNVERIFIABLE",
+      "message": "META.board=\"e2efa89108bd9e64\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+      "field": "board",
+      "value": "e2efa89108bd9e64",
+      "docIndex": 6,
+      "docUuid": "b23a583ed3fbe1b6",
+      "docType": "PCB",
+      "recordIndex": 95,
+      "fileLine": 96,
+      "offset": 26693,
+      "type": "META",
+      "id": "META"
+    }
+  ]
+}

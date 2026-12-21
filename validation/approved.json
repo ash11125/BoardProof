@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.1.0",
+  "status": "REVIEW",
+  "counts": {
+    "BLOCK": 0,
+    "REVIEW": 2,
+    "PASS": 1
+  },
+  "issues": [],
+  "changes": [
+    {
+      "file": "blink.eprj3",
+      "document": null,
+      "type": "JSON",
+      "id": "@file",
+      "action": "MODIFIED",
+      "beforeLine": 1,
+      "afterLine": 1,
+      "fields": [
+        {
+          "path": "/profile/pcbs/b23a583ed3fbe1b6/updateTime",
+          "before": 1797863173931,
+          "after": 1797863192290,
+          "beforePresent": true,
+          "afterPresent": true
+        },
+        {
+          "path": "/profile/pcbs/b23a583ed3fbe1b6/version",
+          "before": "1797863173931",
+          "after": "1797863192290",
+          "beforePresent": true,
+          "afterPresent": true
+        }
+      ],
+      "related": [],
+      "relatedCount": 0,
+      "netNames": [],
+      "severity": "REVIEW",
+      "rule": "ENGINEERING_CHANGE",
+      "reason": "涉及器件、网络、几何或设置，需核对影响与原生检查。"
+    },
+    {
+      "file": "pcb/PCB1.epcb2",
+      "document": "PCB:b23a583ed3fbe1b6",
+      "type": "DOCHEAD",
+      "id": null,
+      "action": "MODIFIED",
+      "beforeLine": 95,
+      "afterLine": 95,
+      "fields": [
+        {
+          "path": "/payload/updateTime",
+          "before": 1797863173931,
+          "after": 1797863192290,
+          "beforePresent": true,
+          "afterPresent": true
+        },
+        {
+          "path": "/payload/version",
+          "before": "1797863173931",
+          "after": "1797863192290",
+          "beforePresent": true,
+          "afterPresent": true
+        }
+      ],
+      "related": [],
+      "relatedCount": 0,
+      "netNames": [],
+      "severity": "REVIEW",
+      "rule": "UNCLASSIFIED_CHANGE",
+      "reason": "未知或普通图元发生变化；保守地要求人工复核。"
+    },
+    {
+      "file": "pcb/PCB1.epcb2",
+      "document": "PCB:b23a583ed3fbe1b6",
+      "type": "LINE",
+      "id": "5d3cbdb8d4b54f4b",
+      "action": "MODIFIED",
+      "beforeLine": 265,
+      "afterLine": 265,
+      "fields": [
+        {
+          "path": "/payload/width",
+          "before": 10,
+          "after": 12,
+          "beforePresent": true,
+          "afterPresent": true
+        }
+      ],
+      "related": [
+        {
+          "relation": "SAME_NET_LABEL",
+          "side": "candidate",
+          "type": "LINE",
+          "id": "6eee05f586178df7",
+          "line": 266,
+          "document": "PCB:b23a583ed3fbe1b6"
+        },
+        {
+          "relation": "SAME_NET_LABEL",
+          "side": "candidate",
+          "type": "LINE",
+          "id": "aa8f8ca5d52f582f",
+          "line": 267,
+          "document": "PCB:b23a583ed3fbe1b6"
+        }
+      ],
+      "relatedCount": 2,
+      "netNames": [
+        "SIG"
+      ],
+      "severity": "PASS",
+      "rule": "EXPLICIT_ALLOW",
+      "reason": "全部变更字段均在明确放行清单内。"
+    }
+  ],
+  "ignored": {
+    "baseline": [],
+    "candidate": []
+  },
+  "stats": {
+    "baselineFiles": 6,
+    "candidateFiles": 6,
+    "baselineRecords": 466,
+    "candidateRecords": 466
+  },
+  "scope": "Static semantic comparison only. Does not run native ERC/DRC, prove electrical continuity, or authorize manufacturing."
+}

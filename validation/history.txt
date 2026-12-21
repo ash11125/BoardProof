@@ -1,0 +1,4 @@
+b1ef2164bc81f2dc9280b353c8c7bdfae730c2bd 2026-12-20 21:23:10 +0800 docs: add Chinese contest proposal, acceptance matrix and demo recording plan
+0aeb7d09e4e74c872d791b8c22eda1ac58a70e05 2026-12-20 21:23:10 +0800 feat: verify upstream eprj3 projects, linked-record guard and offline dashboard
+e3b2be71fd517fe8193c4c1fac8a8566bc2f2577 2026-12-20 21:13:00 +0800 feat: implement semantic gate, CLI, read-only MCP and regression cases
+b365d19b71818eb7b0de9e1af67842f5e38e64ed 2026-12-20 21:09:32 +0800 docs: establish competition scope and acceptance criteria

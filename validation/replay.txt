@@ -1,0 +1,14 @@
+✔ snapshot self exit 0 (147.5121ms)
+✔ snapshot review exit 2 (150.308ms)
+✔ snapshot locked exit 3 (159.8502ms)
+✔ snapshot approved exit 2 (183.6043ms)
+✔ two native exports, same PCB netlist, distinct widths, known DRC and format issues (6.7441ms)
+✔ browser downloads = full CLI report, even when filtered (2.2334ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 710.075

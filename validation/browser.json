@@ -1,0 +1,47 @@
+{
+  "browser": "Chrome 159.0.8154.108",
+  "offline": true,
+  "headless": true,
+  "automation": "Playwright directory input",
+  "hits": [
+    {
+      "scene": 1,
+      "status": "BLOCK",
+      "records": "530",
+      "summary": "1 项语义变更 · 0 个问题"
+    },
+    {
+      "scene": 3,
+      "status": "PASS",
+      "records": "13",
+      "summary": "0 项语义变更 · 0 个问题"
+    },
+    {
+      "scene": 4,
+      "status": "PASS",
+      "records": "13",
+      "summary": "1 项语义变更 · 0 个问题"
+    },
+    {
+      "scene": 5,
+      "status": "BLOCK",
+      "records": "13",
+      "summary": "0 项语义变更 · 1 个问题"
+    },
+    {
+      "scene": 6,
+      "status": "REVIEW",
+      "records": "466",
+      "summary": "3 项语义变更 · 0 个问题"
+    },
+    {
+      "scene": 8,
+      "status": "BLOCK",
+      "records": "466",
+      "summary": "3 项语义变更 · 0 个问题"
+    }
+  ],
+  "network": [],
+  "errors": [],
+  "exportsMatchCLI": true
+}
