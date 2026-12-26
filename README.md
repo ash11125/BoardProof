@@ -1,132 +1,102 @@
-# BoardProof 板证：嘉立创 EDA 工程改版质量门禁
+# BoardProof 板证 · 嘉立创 EDA 工程改版质量门禁
 
-**#嘉立创EDA AI生态热身赛** · 工具生态赛道 · v0.1.0（立项前原型验证）
+**#嘉立创EDA AI生态热身赛** · 工具生态赛道 · v0.2.0
 
-**[实机记录与目标验收表](验证与验收.md) · [视频说明](演示视频说明.md)**。另附 4 组原生快照复现命令和 6 项回放检查。原始 4 条提交留在 main，本次验证资料单独保存在 validation/preflight 分支。请在解压目录运行 node --test validation/replay.mjs。
+[验证与验收](验证与验收.md) · [实机复现](validation/原生测试.md) · [视频章节](演示视频说明.md) · [锁定报告](validation/locked.md)
 
-BoardProof 是面向硬件工程师、学生和 AI Agent 的本地只读工具。它直接读取两份嘉立创 EDA 专业版 `.eprj3` 文件夹工程，把底层记录变换为可审计的语义差分，对关键部件锁定、明确允许的改版字段和结构错误实施门禁，并输出可由 CI、MCP 或人类复核的证据。无需模型 API 密钥，也不会上传工程。
+**两次导出的 PCB 网表完全相同，能证明走线没有被改动吗？** 在嘉立创 EDA 专业版保存的两份 blink 工程里，BoardProof 找到了一处 SIG 线宽从 10 到 12 的改动。锁定这条走线，改动就会被阻断。只批准这两个值之间的修改，线宽一项放行，另外两项保存信息仍留给人复核。
 
-## 为什么做这个项目？
+板证帮助工程师检查自己、同事或 AI 改过的工程。工具在本地只读比较两份 `.eprj3` 文件夹工程，用文件、文档、记录、行号和字段值说明改了什么、哪些改动越过了约定。默认运行无需服务器、模型密钥或联网。
 
-AI 帮助修改 PCB 时，最危险的不只是产生 DRC 错误，还包括**看起来正常、实际违反原设计承诺**：锁定器件被移动，封装属性被替换，原来不在需求中的走线被调整。普通文本差分又会被记录顺序、ticket 等噪声淹没。BoardProof 补足的是改版过程的约束验收，而不是代替原生 DRC，更不是新的绘图工具。
+![实机快照审计工作台，默认待复核三项，左右显示同一条 SIG 走线](validation/workbench.png)
 
-## 立即使用
+## 一分钟试用
 
-1. 解压项目，双击 `BoardProof.html`。此页面在现代 Chromium 浏览器中可本地运行，不需要服务器、Node.js 或登录。默认加载来自官方历史 blink 工程的故意违规改版。页面是自包含 HTML，所有计算在本地完成。
-2. 选取不同的演示案例，查看结果、前/后字段和路径、行号、关联记录；可以导出 JSON 或 Markdown。
-3. 实际使用时选择含根 `.eprj3` 文件的**项目文件夹**两份（基线、候选），保持内部相对路径一致。输入你的 JSON 约束（无约束时可用 `{}`），再运行审计。**不是把 `.eprj2` 改后缀**；请从支持该格式的 EDA 客户端得到文件夹工程。
+1. 下载并打开仓库根目录的 `BoardProof.html`，推荐 Chrome 或 Edge。这个文件包含运行代码和公开样例。Windows 也可双击 `打开工作台.cmd`。
+2. 保持默认实机快照，搜索 `width`。在 `pcb/PCB1.epcb2` 第 265 行查看同一段走线的前后值。图中灰线用于对照，数值沿用工程内部单位。
+3. 单击「锁定走线」，检查一项阻断。再单击「批准 10 → 12」，检查一项放行、两项待复核。展开「原生检查记录」可以看到该样例保存时的独立检查结果。
+4. 试用自己的工程时，分别选择含根 `.eprj3` 的两份文件夹，保持内部路径一致。用 `{}` 做第一次审计，再填入适用的规则。改规则后单击「运行审计」。保存规则，或下载完整 JSON / Markdown 报告。搜索和筛选只影响显示。
 
-在本地安装 Node.js ≥20（建议 22 或更新），在仓库根目录运行：
+## 可复现用例
 
-```bash
+在解压后的根目录运行，使用 Node.js 20 或以上版本。静态比较、构建和回归测试无需安装 npm 依赖。下面每条命令均可独立执行。
+
+| 输入与规则 | 完整命令 | 预期结果及退出码 |
+|---|---|---|
+| 同一份实机基线 | `node cli.mjs compare validation/before validation/before` | PASS · 0，无变化 |
+| 实机改版，无约束 | `node cli.mjs compare validation/before validation/after` | REVIEW · 2，3 项待复核 |
+| 锁定指定 SIG 线段 | `node cli.mjs compare validation/before validation/after --policy validation/lock.json` | BLOCK · 3，1 项阻断、2 项待复核 |
+| 仅批准线宽 10 → 12 | `node cli.mjs compare validation/before validation/after --policy validation/allow-width.json` | REVIEW · 2，1 项放行、2 项待复核 |
+| 模拟记录重排和流水号变化 | `node cli.mjs compare examples/baseline examples/noise-only --policy examples/policy.json` | PASS · 0，0 项语义变更 |
+| 模拟已批准的阻值修改 | `node cli.mjs compare examples/baseline examples/approved-value --policy examples/policy.json` | PASS · 0，1 项放行 |
+| 模拟记录损坏 | `node cli.mjs compare examples/baseline examples/malformed --policy examples/policy.json` | BLOCK · 3，报告出错文件与行号 |
+
+退出码 1 表示工具调用、输入读取或诊断失败。2 和 3 表示已完成审计，CI 可以据此暂停合并。默认输出 JSON，追加 `--format markdown` 便于阅读。`--out report.md` 仅新建文件，拒绝覆盖已有证据。
+
+```sh
 npm run build
 npm test
+npm run replay
+node validation/boundaries.mjs
 node scripts/real-demo.mjs
 ```
 
-无第三方 npm 依赖，无需 `npm install`。Windows 也可直接双击 `打开工作台.cmd`。
+`npm test` 执行 31 项回归测试。`npm run replay` 执行 8 项回放，核对 CLI 退出码、报告和已存证据。最后一条命令使用未经重新保存的历史 blink 工程，生成移动器件和加宽走线两个受控案例，预期分别为 BLOCK 和 REVIEW。结果写入 `out/real-*/`。
 
-## 可重复 CLI 案例
+## 规则怎样生效
 
-所有下列命令都是实际执行，不是预置结果。退出码：0 本门禁通过；2 待复核；3 阻断；1 工具输入错误/诊断无法完成。CI 按需处理非零门禁码。
+工程文件按相对路径对应。引擎读取双 JSON 记录和项目配置，以文档、记录类型和 ID 匹配对象，对匿名记录按内容和数量比较。外层 `ticket` 和可识别的记录重排不计为改版。版本与更新时间单独标为 `SAVE_METADATA`，保留前后值。
 
-| 输入（基线 → 候选） | 命令后缀 | 预期结果 |
-|---|---|---|
-| 模拟记录顺序和 ticket 噪声 | `examples/baseline examples/noise-only --policy examples/policy.json` | PASS；0 语义变更 |
-| 模拟已批准的 Value 改版 | `examples/baseline examples/approved-value --policy examples/policy.json` | PASS；1 项明确放行 |
-| 模拟锁定器件移动 | `examples/baseline examples/locked-break --policy examples/policy.json` | BLOCK；LOCKED_CHANGED |
-| 模拟网络标签/走线修改 | `examples/baseline examples/network-change --policy examples/policy.json` | REVIEW；2 项待复核 |
-| 模拟损坏记录 | `examples/baseline examples/malformed --policy examples/policy.json` | BLOCK；含候选文件与行号 |
-| 官方历史 blink 工程自比较 | `examples/upstream-blink examples/upstream-blink` | PASS；530 条基线记录，0 变化 |
-
-以上后缀接在 `node cli.mjs compare` 后：
-
-```bash
-node cli.mjs compare examples/baseline examples/noise-only --policy examples/policy.json
-node cli.mjs compare examples/baseline examples/approved-value --policy examples/policy.json --format markdown
-node cli.mjs compare examples/baseline examples/locked-break --policy examples/policy.json
-```
-
-### 真实上游工程上的受控改版
-
-官方开源实际工程（blink，包含原理图、PCB、叠层、布线、嵌入式图元文档等）的来源和 MIT 许可见 `examples/upstream-source.md`。先执行：
-
-```bash
-node scripts/real-demo.mjs
-node cli.mjs compare examples/upstream-blink out/real-locked/candidate --policy out/real-locked/policy.json
-node cli.mjs compare examples/upstream-blink out/real-trace/candidate --policy out/real-trace/policy.json
-```
-
-第一个真实项目改版将锁定器件的 X 从 300 修改为 350（工程内部坐标单位，非毫米断言），预期 BLOCK；第二个只把同名 `SIG` 走线宽度从 10 改成 12（同样为内部单位），预期 REVIEW，并列出其他同名网络记录。候选是用于测试的有意变更，不是 EDA 界面实际编辑产生的结果，也不是推荐的电路修改。`out/real-*/report.json` 与 `report.md` 是运行时生成的真实审计结果。
-
-## 约束政策
+下面的规则可以在实机快照上直接使用，见 [allow-width.json](validation/allow-width.json)。
 
 ```json
 {
-  "locked": [
-    {"file":"pcb/PCB1.epcb2","document":"PCB:b23a583ed3fbe1b6","type":"COMPONENT","id":"a0ee7cd54d8e3d86"}
-  ],
-  "allow": [
-    {"file":"sch/Main/Power.esch2","type":"ATTR","id":"A1","fields":["/payload/value"]}
-  ]
+  "allow": [{
+    "file": "pcb/PCB1.epcb2",
+    "document": "PCB:b23a583ed3fbe1b6",
+    "type": "LINE",
+    "id": "5d3cbdb8d4b54f4b",
+    "fields": ["/payload/width"],
+    "exact": {"/payload/width": {"from": 10, "to": 12}}
+  }]
 }
 ```
 
-此示意合并了不同项目的两条例子，不能直接用于提交。实际工程政策中，每条必须在同一基线工程匹配到唯一记录，否则阻断。`document` 是 `docType:uuid`，多嵌入文档 ID 重复时用它精确限定。`fields` 使用精确 JSON Pointer；`allow` 仅放行修改，不能放行删除或结构错误。原生 `locked:true` 与显式锁定优先于允许项；锁定对象的直接子记录也受到保护。没有显式批准的变更保守进入 REVIEW。
+- 每条规则必须唯一命中基线对象。`document` 采用 `docType:uuid`，用于消除多个嵌入文档之间的歧义。对象未找到或不唯一会阻断。
+- `fields` 使用 JSON Pointer。只写字段时可放行该字段已有值的替换。`exact` 同时限定前后值和类型。把上例的 `to` 改成 13 后重新运行，实际 10 → 12 将标为 `VALUE_MISMATCH`。
+- 原生锁定、[显式锁定](validation/lock.json)和受锁定保护的直接子记录优先于允许规则。删除记录、清空载荷和解析错误均不能通过字段白名单放行。
+- 结论按 BLOCK、REVIEW、PASS 的优先顺序汇总。未明确批准的工程改动默认待复核。
 
-### 机制 / 数据流
+## 原生验证与 Agent 接入
 
-```text
-基线 .eprj3 文件夹       候选 .eprj3 文件夹
-           │                      │
-           └───── 记录解析 ───────┘
-                  │ 文档 uuid / 类型 / id
-                  ▼
-            规范化 + 语义 diff
-                  │ 文件 / 行号 / 前后字段
-                  ▼
-           锁定条件 / 精确 allow / 一跳关联
-                  │
-                  ├─ BLOCK / REVIEW / PASS
-                  ├─ CLI / CI JSON & Markdown
-                  ├─ 离线浏览器工作台
-                  └─ 只读 MCP（兼容旧版 stdio 握手）
+```sh
+node cli.mjs doctor
+npm run native
 ```
 
-支持实际双 JSON 记录、`|||` 空载荷、嵌入 SYMBOL/DEVICE/PCB 等多个文档以及空 `.evar`。仅去掉外层记录 `ticket`（不会吞掉内层设计字段），对同一文档中有标识记录进行顺序无关比较；匿名记录根据内容和出现次数匹配。对于不能确认的元数据变更保留待复核，不做隐式忽略。支持的工程文件类型见 `src/core.mjs`；未支持的文件列出但不读取内容。
+`doctor` 仅探测本机 CLI 和桥接状态。可选的 `native` 实验需要安装支持相应命令的嘉立创 EDA 专业版。它在 `out/eda-*/` 新建公开样例副本，启动独立无界面会话，保存两份快照、导出 PCB 网表并运行 DRC 和严格格式检查。实验成功的判据是检测到预设的锁定违规。详见[原生实验](validation/原生测试.md)。
 
-## 接入 AI Agent：MCP
-
-这是工具生态赛道作品，核心为确定性规则，**不调用任何外部模型**。提供一个旧版 MCP JSON-RPC stdio 服务器（协议握手 2025-06-18 等），供具备该兼容层的 Agent 接入。已通过本地协议请求/响应测试；未声称在真实 Codex、Claude 等宿主上完成产品级集成。配置示例（按你的宿主格式调整）：
+MCP 采用 stdio。把以下两个绝对路径分别换成脚本路径和允许读取的工作目录。
 
 ```json
 {"mcpServers":{"boardproof":{"command":"node","args":["/absolute/path/BoardProof/mcp.mjs","/absolute/path/BoardProof"]}}}
 ```
 
-工具 `boardproof_compare` 接受 `baseline`、`candidate`、可选 `policy`（均为授权根目录内的路径），返回真实报告。只读；不接受执行代码或写入工程；拒绝路径越界。可使用 `node mcp.mjs <workspace>` 通过 stdio 调试，测试命令见 `npm test`。
+`boardproof_compare` 接受 `baseline`、`candidate` 和可选的 `policy`，路径限定在配置目录内。MCP Inspector 已验证工具发现和调用，返回的锁定结果与 CLI 一致。未以任一大模型厂商的宿主实测申报兼容性。
 
-## 嘉立创原生 CLI 诊断
+## 目标验收
 
-```bash
-node cli.mjs doctor
-node cli.mjs doctor --exe "C:/Program Files/lceda-pro/lceda-pro.exe"
-```
+| 目标 | 实测结果 | 证据 |
+|---|---|---|
+| 对真实工程定位改版 | 两份快照各 466 条记录，定位第 265 行和 4 条关联记录 | [差异](validation/review.md) |
+| 按授权范围判断 | 锁定阻断，精确批准仅放行指定改动 | [阻断](validation/locked.md) · [批准](validation/approved.md) |
+| 拦截损坏输入和锁定绕过 | 损坏记录、父级锁及焊盘关联均有回归用例 | [测试记录](validation/tests.txt) |
+| 浏览器、CLI、MCP 结果可核对 | 两种浏览器下载检查通过，Inspector 返回一致 | [回放](validation/replay.txt) |
+| 原生检查与改版结论分开记录 | 两次网表相同，两侧各有 2 项 DRC 问题和 5 项格式错误 | [汇总](validation/summary.json) |
 
-先验证当前客户端 `--help`，确实发现 `doctor` 后才使用；保留状态和返回证据。若原生 CLI 不响应则明确返回 UNVERIFIED，绝不伪造 DRC 或在线验证。本机 4.1.128 已在独立会话中验证连接、编辑副本、保存、导出网表和运行 PCB DRC。doctor 仅探测 CLI，查看 connected 确认当前连接状态。原生检查存在已记录的问题，见验收表。
+## 适用边界与来源
 
-## 边界与后续
-
-- PASS 只代表在支持范围内未发现待复核或阻断变化。**不是**电气规则、可制造性、功能正确性、回流/阻抗、功耗或安全认证。
-- 一跳关系来自显式 `parentId` 和 `netName` 等字段，不能代替真实网表连通性分析。锁定策略暂不传播到所有跨页、跨文档的间接依赖。
-- 不解析 `.eprj2` 旧格式，不完整校验 EDA index 的全部拓扑和引用，不处理图片/字体等外部资产内容；大型工程尚未基准测试。所有未支持文件列于报告。
-- 已在离线 Chrome 运行案例、导入目录并验证两种下载报告。修改策略后需要重新运行，详见验收表。
-- 已制作原型演示片。立项状态待确认，正式视频发布、GitHub 公开仓库及赛事提交尚未完成。项目公开前确认拟采用的 MIT 开源许可，并由参赛者按规则提交。
-
-## 相关资料
-
-- [嘉立创比赛官网](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
-- [官方 EasyEDA CLI skill](https://github.com/easyeda/easyeda-cli-skill)
-- [官方 eprj3 skill](https://github.com/easyeda/easyeda-eprj3-skill)
-- [MCP Tools 协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
-
-原项目代码拟用 MIT 许可；官方实例保留其独立 MIT 许可证。开发历史保留真实提交，不回填、不伪造时间。
+- PASS 仅覆盖支持的改版规则。连通性、ERC、DRC、仿真、制造及功能验证仍需独立完成。关联记录来自同文档的直接关系或同名网络，不能证明电气连通。
+- 读取 `.esch2`、`.epcb2`、`.epan2` 及支持的 JSON 配置。不支持旧版 `.eprj2`、全部跨页依赖或外部资产内容。忽略项见报告。每份输入上限为 3,000 个文件，单个支持文件 15 MB，支持文本总量 100 MB。
+- 工具采用 [MIT 许可](LICENSE)。嘉立创公开历史工程及其派生快照作为测试输入使用，保留[上游来源](examples/upstream-source.md)和[上游许可](examples/UPSTREAM_LICENSE.txt)。其余合成用例仅用于检查程序行为。
+- [赛事主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · [EasyEDA CLI](https://github.com/easyeda/easyeda-cli-skill) · [eprj3 格式资料](https://github.com/easyeda/easyeda-eprj3-skill)
