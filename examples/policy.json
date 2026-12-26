@@ -13,7 +13,13 @@
       "type": "ATTR",
       "fields": [
         "/payload/value"
-      ]
+      ],
+      "exact": {
+        "/payload/value": {
+          "from": "1k",
+          "to": "2.2k"
+        }
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 /** Pure, synchronous comparison engine. Inputs are maps of project-relative paths to text. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const SOURCE = /\.(esch2|epcb2|epan2)$/i;
 const CONFIG = /\.(eprj3|ecfg|evar|edev|esym|efoo|json)$/i;
 export const supported = p => SOURCE.test(p) || CONFIG.test(p);
@@ -73,13 +73,14 @@ export function scan(files) {
           document=p.docType+':'+(p.uuid??'@single');
           if(documents.has(document))throw new Error('duplicate document '+document);
           documents.add(document);
+          anonymous.clear();
         } else if(document===null)throw new Error('record before DOCHEAD');
         r.document=document;
         let key;
         if(r.id!==null) key=`${r.type}:${r.id}`;
         else if(r.type==='DOCHEAD'||r.type==='META') key=`${r.type}:@singleton`;
         else { const fingerprint=`${r.type}:@anonymous:${stable(r.data)}`; const n=(anonymous.get(fingerprint)||0)+1; anonymous.set(fingerprint,n); key=fingerprint+':'+n; }
-        put(list,document+'|'+key,r,issues,file);
+        put(list,JSON.stringify([document,r.type,key]),r,issues,file);
       } catch(e) {issues.push(problem(file,i+1,e.message));}
     }
     if(SOURCE.test(file)&&heads===0) issues.push(problem(file,null,'missing DOCHEAD'));
@@ -103,27 +104,70 @@ export function validatePolicy(policy={}) {
     if(!Array.isArray(policy[k]))throw new Error(`${k} must be an array`);
     for(const r of policy[k]) {
       if(!obj(r)||!safePath(r.file)||typeof r.id!=='string'||!r.id||r.type!==undefined&&typeof r.type!=='string') throw new Error(`invalid ${k} rule`);
-      if(r.document!==undefined&&typeof r.document!=='string')throw new Error('document must be a string');
-      if(Object.keys(r).some(f=>!['file','id','type','document',...(k==='allow'?['fields']:[])].includes(f))) throw new Error(`unknown field in ${k} rule`);
-      if(k==='allow'&&(!Array.isArray(r.fields)||!r.fields.length||r.fields.some(f=>typeof f!=='string'||!f.startsWith('/'))))throw new Error('allow must specify exact JSON-pointer fields');
+      if(r.document!==undefined&&(typeof r.document!=='string'||!r.document.trim()))throw new Error('document must be a nonempty string');
+      if(r.type!==undefined&&!r.type.trim())throw new Error('type must be a nonempty string');
+      if(Object.keys(r).some(f=>!['file','id','type','document',...(k==='allow'?['fields','exact']:[])].includes(f))) throw new Error(`unknown field in ${k} rule`);
+      if(k==='allow'){
+        if(!Array.isArray(r.fields)||!r.fields.length||r.fields.some(f=>typeof f!=='string'||!f.startsWith('/')||/~(?![01])/.test(f))||new Set(r.fields).size!==r.fields.length)
+          throw new Error('allow must specify unique JSON-pointer fields');
+        if(own(r,'exact')&&(!obj(r.exact)||Object.keys(r.exact).length!==r.fields.length||r.fields.some(f=>{
+          const pair=r.exact[f];
+          return !own(r.exact,f)||!obj(pair)||!own(pair,'from')||!own(pair,'to')||Object.keys(pair).length!==2;
+        })))throw new Error('exact requires one {from,to} pair per allowed field');
+      }
     }
   }
   return {locked:policy.locked||[],allow:policy.allow||[]};
 }
+function locked(record,identity,policy) {
+  return record?.data?.payload?.locked===true || record?.data?.header?.locked===true ||
+    policy.locked.some(rule=>ruleMatch(rule,identity));
+}
+function approved(rule,change) {
+  if(!ruleMatch(rule,change))return false;
+  if(rule.exact && rule.fields.length!==change.fields.length)return false;
+  return change.fields.every(f=>{
+    if(!rule.fields.includes(f.path) || !f.beforePresent || !f.afterPresent)return false;
+    if(!rule.exact)return true;
+    const pair=rule.exact[f.path];
+    return stable(pair.from)===stable(f.before) && stable(pair.to)===stable(f.after);
+  });
+}
+function saveMetadata(c) {
+  if(c.action!=='MODIFIED'||!c.fields.length)return false;
+  const pattern=c.type==='DOCHEAD' ? /^\/payload\/(?:version|updateTime)$/ :
+    c.type==='JSON' && /\.eprj3$/i.test(c.file) ? /^\/profile\/(?:pcbs|sheets|schematics)\/[^/]+\/(?:version|updateTime)$/ : null;
+  return !!pattern&&c.fields.every(f=>pattern.test(f.path)&&f.beforePresent&&f.afterPresent);
+}
 function classify(change,policy,old,newer,protectedParent=false) {
-  if(old?.data?.payload?.locked===true || old?.data?.header?.locked===true || policy.locked.some(r=>ruleMatch(r,change))) return ['BLOCK','LOCKED_CHANGED','锁定记录被改变；必须恢复或重新定义基线。'];
+  if(locked(old,change,policy)) return ['BLOCK','LOCKED_CHANGED','锁定记录被改变；必须恢复或重新定义基线。'];
   if(protectedParent) return ['BLOCK','LOCKED_CHILD_CHANGED','锁定对象的直接下属记录发生变化；禁止借由属性记录绕过锁定约束。'];
   if(change.action==='FILE_REMOVED') return ['BLOCK','DOCUMENT_REMOVED','受支持的工程文件被删除。'];
   if(change.action==='REMOVED') return ['REVIEW','RECORD_REMOVED','记录删除可能改变功能、连接或装配，需确认。'];
-  if(change.id!==null&&change.action==='MODIFIED'&&policy.allow.some(r=>ruleMatch(r,change)&&change.fields.every(f=>r.fields.includes(f.path)))) return ['PASS','EXPLICIT_ALLOW','全部变更字段均在明确放行清单内。'];
+  if(change.action==='MODIFIED'&&change.type!=='JSON'&&old?.data?.payload!=null&&newer?.data?.payload===null)
+    return ['REVIEW','PAYLOAD_REMOVED','原记录的内容已清空，需核实删除影响。'];
+  if(change.id!==null&&change.action==='MODIFIED'&&policy.allow.some(r=>approved(r,change)))return ['PASS','EXPLICIT_ALLOW','变更符合显式放行规则。'];
+  if(saveMetadata(change))return ['REVIEW','SAVE_METADATA','仅版本或更新时间发生变化，保留原值供复核。'];
+  if(change.action==='MODIFIED'&&policy.allow.some(r=>r.exact&&ruleMatch(r,change)))return ['REVIEW','VALUE_MISMATCH','实际变更与批准的字段或前后值不符。'];
   if(change.action==='FILE_ADDED') return ['REVIEW','DOCUMENT_ADDED','新增工程文件需要复核。'];
   if(/^(COMPONENT|ATTR|WIRE|NETLABEL|PORT|PIN|PAD|VIA|LINE|TRACK|COPPER|POLYGON|REGION|RULE|BOARDOUTLINE|JSON)/i.test(change.type))return ['REVIEW','ENGINEERING_CHANGE','涉及器件、网络、几何或设置，需核对影响与原生检查。'];
   return ['REVIEW','UNCLASSIFIED_CHANGE','未知或普通图元发生变化；保守地要求人工复核。'];
 }
 const payload=r=>obj(r?.data?.payload)?r.data.payload:{};
+function parents(r) {
+  const ids=[payload(r).parentId];
+  // PCB PAD_NET stores the component and pin in its encoded record ID.
+  if(r?.type==='PAD_NET'&&typeof r.id==='string'){
+    try {
+      const item=JSON.parse(r.id);
+      if(Array.isArray(item)&&item[0]==='PAD_NET'&&item.length===4)ids.push(item[1]);
+    } catch { /* Other ID layouts carry no inferred parent. */ }
+  }
+  return ids.filter(v=>typeof v==='string'&&v.length>0||Number.isSafeInteger(v)).map(String);
+}
 function context(change,old,newer,oldRecords,newRecords,policy) {
-  const parentIds=[...new Set([payload(old).parentId,payload(newer).parentId].filter(x=>typeof x==='string'&&x))];
-  const netNames=r=>{const p=payload(r);return [p.netName,p.net,...(r?.type==='NETLABEL'?[p.name]:[]),...(r?.type==='ATTR'&&p.key==='NET'?[p.value]:[])].filter(n=>typeof n==='string'&&n);};
+  const parentIds=[...new Set([...parents(old),...parents(newer)])];
+  const netNames=r=>{const p=payload(r);return [p.netName,p.net,p.padNet,...(r?.type==='NETLABEL'?[p.name]:[]),...(r?.type==='ATTR'&&p.key==='NET'?[p.value]:[])].filter(n=>typeof n==='string'&&n);};
   const nets=[...new Set([...netNames(old),...netNames(newer)])];
   const refs=new Map();let protectedParent=false;
   // A one-hop evidence index within the same document, not a connectivity solver.
@@ -131,8 +175,9 @@ function context(change,old,newer,oldRecords,newRecords,policy) {
     if(r.document!==change.document||r.id===change.id&&r.type===change.type)continue;
     let relation=null;
     if(parentIds.includes(r.id)){
-      relation='PARENT';if(side==='baseline'&&(payload(r).locked===true||policy.locked.some(x=>ruleMatch(x,{file:change.file,type:r.type,id:r.id,document:r.document}))))protectedParent=true;
-    } else if(change.id!==null&&payload(r).parentId===change.id)relation='CHILD';
+      relation='PARENT';
+      if(side==='baseline'&&locked(r,{file:change.file,type:r.type,id:r.id,document:r.document},policy))protectedParent=true;
+    } else if(change.id!==null&&parents(r).includes(change.id))relation='CHILD';
     else if(nets.some(n=>netNames(r).includes(n)))relation='SAME_NET_LABEL';
     if(relation){const key=`${relation}:${r.type}:${r.id??r.line}`;if(!refs.has(key)||side==='candidate')refs.set(key,{relation,side,type:r.type,id:r.id,line:r.line,document:r.document});}
   }
@@ -155,6 +200,9 @@ export function compare(before,after,rawPolicy={}) {
       [change.severity,change.rule,change.reason]=classify(change,policy,x,y,ctx.protectedParent); changes.push(change);
     }
   }
+  // Rank high-impact records ahead of save bookkeeping, keeping every field.
+  const rank=c=>c.severity==='BLOCK'?0:c.rule==='SAVE_METADATA'?3:c.severity==='REVIEW'?1:2;
+  changes.sort((x,y)=>rank(x)-rank(y));
   // A stale lock is a policy error rather than a deceptively green gate.
   for(const lock of policy.locked) {
     const hits=[...(a.records.get(lock.file)?.values()||[])].filter(r=>r.id===lock.id&&(!lock.type||r.type===lock.type)&&(!lock.document||r.document===lock.document));

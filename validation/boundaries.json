@@ -1,6 +1,6 @@
 {
   "case": "Synthetic header.locked parent with approved child Value edit",
-  "headerOnly": "PASS",
+  "headerOnly": "BLOCK",
   "explicitParentLock": "BLOCK",
   "rule": "LOCKED_CHILD_CHANGED"
 }
