@@ -2,6 +2,8 @@
 门禁结论：**PASS**
 阻断 0 · 待复核 0 · 明确放行 0
 
+引擎 v0.2.0 · 基线 466 条 · 候选 466 条
+
 Static semantic comparison only. Does not run native ERC/DRC, prove electrical continuity, or authorize manufacturing.
 
 ## 解析与政策问题

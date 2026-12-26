@@ -1,0 +1,42 @@
+{
+  "client": "@modelcontextprotocol/inspector",
+  "version": "2.21.0",
+  "transport": "stdio",
+  "list": {
+    "tools": [
+      {
+        "name": "boardproof_compare",
+        "description": "Read-only semantic change report for two EasyEDA Pro .eprj3 projects under the configured workspace. Does not run native DRC or approve production.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "baseline": {
+              "type": "string"
+            },
+            "candidate": {
+              "type": "string"
+            },
+            "policy": {
+              "type": "string",
+              "description": "Optional policy JSON path, within workspace"
+            }
+          },
+          "required": [
+            "baseline",
+            "candidate"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "call": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"schemaVersion\": 1,\n  \"engineVersion\": \"0.2.0\",\n  \"status\": \"BLOCK\",\n  \"counts\": {\n    \"BLOCK\": 1,\n    \"REVIEW\": 2,\n    \"PASS\": 0\n  },\n  \"issues\": [],\n  \"changes\": [\n    {\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"document\": \"PCB:b23a583ed3fbe1b6\",\n      \"type\": \"LINE\",\n      \"id\": \"5d3cbdb8d4b54f4b\",\n      \"action\": \"MODIFIED\",\n      \"beforeLine\": 265,\n      \"afterLine\": 265,\n      \"fields\": [\n        {\n          \"path\": \"/payload/width\",\n          \"before\": 10,\n          \"after\": 12,\n          \"beforePresent\": true,\n          \"afterPresent\": true\n        }\n      ],\n      \"related\": [\n        {\n          \"relation\": \"SAME_NET_LABEL\",\n          \"side\": \"candidate\",\n          \"type\": \"PAD_NET\",\n          \"id\": \"[\\\"PAD_NET\\\",\\\"a0ee7cd54d8e3d86\\\",\\\"2\\\",\\\"e3\\\"]\",\n          \"line\": 254,\n          \"document\": \"PCB:b23a583ed3fbe1b6\"\n        },\n        {\n          \"relation\": \"SAME_NET_LABEL\",\n          \"side\": \"candidate\",\n          \"type\": \"PAD_NET\",\n          \"id\": \"[\\\"PAD_NET\\\",\\\"322d59024be831f6\\\",\\\"1\\\",\\\"e2\\\"]\",\n          \"line\": 259,\n          \"document\": \"PCB:b23a583ed3fbe1b6\"\n        },\n        {\n          \"relation\": \"SAME_NET_LABEL\",\n          \"side\": \"candidate\",\n          \"type\": \"LINE\",\n          \"id\": \"6eee05f586178df7\",\n          \"line\": 266,\n          \"document\": \"PCB:b23a583ed3fbe1b6\"\n        },\n        {\n          \"relation\": \"SAME_NET_LABEL\",\n          \"side\": \"candidate\",\n          \"type\": \"LINE\",\n          \"id\": \"aa8f8ca5d52f582f\",\n          \"line\": 267,\n          \"document\": \"PCB:b23a583ed3fbe1b6\"\n        }\n      ],\n      \"relatedCount\": 4,\n      \"netNames\": [\n        \"SIG\"\n      ],\n      \"severity\": \"BLOCK\",\n      \"rule\": \"LOCKED_CHANGED\",\n      \"reason\": \"锁定记录被改变；必须恢复或重新定义基线。\"\n    },\n    {\n      \"file\": \"blink.eprj3\",\n      \"document\": null,\n      \"type\": \"JSON\",\n      \"id\": \"@file\",\n      \"action\": \"MODIFIED\",\n      \"beforeLine\": 1,\n      \"afterLine\": 1,\n      \"fields\": [\n        {\n          \"path\": \"/profile/pcbs/b23a583ed3fbe1b6/updateTime\",\n          \"before\": 1798271516992,\n          \"after\": 1798271525198,\n          \"beforePresent\": true,\n          \"afterPresent\": true\n        },\n        {\n          \"path\": \"/profile/pcbs/b23a583ed3fbe1b6/version\",\n          \"before\": \"1798271516992\",\n          \"after\": \"1798271525198\",\n          \"beforePresent\": true,\n          \"afterPresent\": true\n        }\n      ],\n      \"related\": [],\n      \"relatedCount\": 0,\n      \"netNames\": [],\n      \"severity\": \"REVIEW\",\n      \"rule\": \"SAVE_METADATA\",\n      \"reason\": \"仅版本或更新时间发生变化，保留原值供复核。\"\n    },\n    {\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"document\": \"PCB:b23a583ed3fbe1b6\",\n      \"type\": \"DOCHEAD\",\n      \"id\": null,\n      \"action\": \"MODIFIED\",\n      \"beforeLine\": 95,\n      \"afterLine\": 95,\n      \"fields\": [\n        {\n          \"path\": \"/payload/updateTime\",\n          \"before\": 1798271516992,\n          \"after\": 1798271525198,\n          \"beforePresent\": true,\n          \"afterPresent\": true\n        },\n        {\n          \"path\": \"/payload/version\",\n          \"before\": \"1798271516992\",\n          \"after\": \"1798271525198\",\n          \"beforePresent\": true,\n          \"afterPresent\": true\n        }\n      ],\n      \"related\": [],\n      \"relatedCount\": 0,\n      \"netNames\": [],\n      \"severity\": \"REVIEW\",\n      \"rule\": \"SAVE_METADATA\",\n      \"reason\": \"仅版本或更新时间发生变化，保留原值供复核。\"\n    }\n  ],\n  \"ignored\": {\n    \"baseline\": [],\n    \"candidate\": []\n  },\n  \"stats\": {\n    \"baselineFiles\": 6,\n    \"candidateFiles\": 6,\n    \"baselineRecords\": 466,\n    \"candidateRecords\": 466\n  },\n  \"scope\": \"Static semantic comparison only. Does not run native ERC/DRC, prove electrical continuity, or authorize manufacturing.\"\n}"
+      }
+    ],
+    "isError": false
+  }
+}

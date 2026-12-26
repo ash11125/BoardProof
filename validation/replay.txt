@@ -1,14 +1,16 @@
-✔ snapshot self exit 0 (147.5121ms)
-✔ snapshot review exit 2 (150.308ms)
-✔ snapshot locked exit 3 (159.8502ms)
-✔ snapshot approved exit 2 (183.6043ms)
-✔ two native exports, same PCB netlist, distinct widths, known DRC and format issues (6.7441ms)
-✔ browser downloads = full CLI report, even when filtered (2.2334ms)
-ℹ tests 6
+✔ snapshot self exit 0 (147.049ms)
+✔ snapshot review exit 2 (148.8107ms)
+✔ snapshot locked exit 3 (140.7845ms)
+✔ snapshot approved exit 2 (153.772ms)
+✔ two native exports, same PCB netlist, distinct widths, known DRC and format issues (2.9188ms)
+✔ browser downloads = full CLI report, even when filtered (4.2642ms)
+✔ Inspector listed the tool and returned the same report as the CLI (1.5071ms)
+✔ bundled DRC and format summaries agree with the recorded snapshots (1.6982ms)
+ℹ tests 8
 ℹ suites 0
-ℹ pass 6
+ℹ pass 8
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 710.075
+ℹ duration_ms 662.9046

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "engineVersion": "0.1.0",
+  "engineVersion": "0.2.0",
   "status": "BLOCK",
   "counts": {
     "BLOCK": 1,
@@ -9,68 +9,6 @@
   },
   "issues": [],
   "changes": [
-    {
-      "file": "blink.eprj3",
-      "document": null,
-      "type": "JSON",
-      "id": "@file",
-      "action": "MODIFIED",
-      "beforeLine": 1,
-      "afterLine": 1,
-      "fields": [
-        {
-          "path": "/profile/pcbs/b23a583ed3fbe1b6/updateTime",
-          "before": 1797863173931,
-          "after": 1797863192290,
-          "beforePresent": true,
-          "afterPresent": true
-        },
-        {
-          "path": "/profile/pcbs/b23a583ed3fbe1b6/version",
-          "before": "1797863173931",
-          "after": "1797863192290",
-          "beforePresent": true,
-          "afterPresent": true
-        }
-      ],
-      "related": [],
-      "relatedCount": 0,
-      "netNames": [],
-      "severity": "REVIEW",
-      "rule": "ENGINEERING_CHANGE",
-      "reason": "涉及器件、网络、几何或设置，需核对影响与原生检查。"
-    },
-    {
-      "file": "pcb/PCB1.epcb2",
-      "document": "PCB:b23a583ed3fbe1b6",
-      "type": "DOCHEAD",
-      "id": null,
-      "action": "MODIFIED",
-      "beforeLine": 95,
-      "afterLine": 95,
-      "fields": [
-        {
-          "path": "/payload/updateTime",
-          "before": 1797863173931,
-          "after": 1797863192290,
-          "beforePresent": true,
-          "afterPresent": true
-        },
-        {
-          "path": "/payload/version",
-          "before": "1797863173931",
-          "after": "1797863192290",
-          "beforePresent": true,
-          "afterPresent": true
-        }
-      ],
-      "related": [],
-      "relatedCount": 0,
-      "netNames": [],
-      "severity": "REVIEW",
-      "rule": "UNCLASSIFIED_CHANGE",
-      "reason": "未知或普通图元发生变化；保守地要求人工复核。"
-    },
     {
       "file": "pcb/PCB1.epcb2",
       "document": "PCB:b23a583ed3fbe1b6",
@@ -92,6 +30,22 @@
         {
           "relation": "SAME_NET_LABEL",
           "side": "candidate",
+          "type": "PAD_NET",
+          "id": "[\"PAD_NET\",\"a0ee7cd54d8e3d86\",\"2\",\"e3\"]",
+          "line": 254,
+          "document": "PCB:b23a583ed3fbe1b6"
+        },
+        {
+          "relation": "SAME_NET_LABEL",
+          "side": "candidate",
+          "type": "PAD_NET",
+          "id": "[\"PAD_NET\",\"322d59024be831f6\",\"1\",\"e2\"]",
+          "line": 259,
+          "document": "PCB:b23a583ed3fbe1b6"
+        },
+        {
+          "relation": "SAME_NET_LABEL",
+          "side": "candidate",
           "type": "LINE",
           "id": "6eee05f586178df7",
           "line": 266,
@@ -106,13 +60,75 @@
           "document": "PCB:b23a583ed3fbe1b6"
         }
       ],
-      "relatedCount": 2,
+      "relatedCount": 4,
       "netNames": [
         "SIG"
       ],
       "severity": "BLOCK",
       "rule": "LOCKED_CHANGED",
       "reason": "锁定记录被改变；必须恢复或重新定义基线。"
+    },
+    {
+      "file": "blink.eprj3",
+      "document": null,
+      "type": "JSON",
+      "id": "@file",
+      "action": "MODIFIED",
+      "beforeLine": 1,
+      "afterLine": 1,
+      "fields": [
+        {
+          "path": "/profile/pcbs/b23a583ed3fbe1b6/updateTime",
+          "before": 1798271516992,
+          "after": 1798271525198,
+          "beforePresent": true,
+          "afterPresent": true
+        },
+        {
+          "path": "/profile/pcbs/b23a583ed3fbe1b6/version",
+          "before": "1798271516992",
+          "after": "1798271525198",
+          "beforePresent": true,
+          "afterPresent": true
+        }
+      ],
+      "related": [],
+      "relatedCount": 0,
+      "netNames": [],
+      "severity": "REVIEW",
+      "rule": "SAVE_METADATA",
+      "reason": "仅版本或更新时间发生变化，保留原值供复核。"
+    },
+    {
+      "file": "pcb/PCB1.epcb2",
+      "document": "PCB:b23a583ed3fbe1b6",
+      "type": "DOCHEAD",
+      "id": null,
+      "action": "MODIFIED",
+      "beforeLine": 95,
+      "afterLine": 95,
+      "fields": [
+        {
+          "path": "/payload/updateTime",
+          "before": 1798271516992,
+          "after": 1798271525198,
+          "beforePresent": true,
+          "afterPresent": true
+        },
+        {
+          "path": "/payload/version",
+          "before": "1798271516992",
+          "after": "1798271525198",
+          "beforePresent": true,
+          "afterPresent": true
+        }
+      ],
+      "related": [],
+      "relatedCount": 0,
+      "netNames": [],
+      "severity": "REVIEW",
+      "rule": "SAVE_METADATA",
+      "reason": "仅版本或更新时间发生变化，保留原值供复核。"
     }
   ],
   "ignored": {

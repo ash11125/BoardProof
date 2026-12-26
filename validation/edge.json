@@ -1,0 +1,110 @@
+{
+  "target": "msedge",
+  "version": "159.0.4402.78",
+  "offline": true,
+  "errors": [],
+  "requests": [],
+  "runs": [
+    {
+      "label": "native",
+      "status": "REVIEW",
+      "records": 466
+    },
+    {
+      "label": "native/lock",
+      "status": "BLOCK",
+      "records": 466
+    },
+    {
+      "label": "native/exact",
+      "status": "REVIEW",
+      "records": 466
+    },
+    {
+      "label": "dirty",
+      "status": "PENDING"
+    },
+    {
+      "label": "native/mismatch",
+      "status": "REVIEW",
+      "records": 466
+    },
+    {
+      "label": "real-lock",
+      "status": "BLOCK",
+      "records": 530
+    },
+    {
+      "label": "real-trace",
+      "status": "REVIEW",
+      "records": 530
+    },
+    {
+      "label": "noise-only",
+      "status": "PASS",
+      "records": 13
+    },
+    {
+      "label": "approved-value",
+      "status": "PASS",
+      "records": 13
+    },
+    {
+      "label": "malformed",
+      "status": "BLOCK",
+      "records": 13
+    },
+    {
+      "label": "one folder",
+      "status": "PENDING"
+    },
+    {
+      "label": "custom",
+      "status": "REVIEW",
+      "records": 466
+    },
+    {
+      "label": "custom/dirty",
+      "status": "PENDING"
+    },
+    {
+      "label": "custom/lock",
+      "status": "BLOCK",
+      "records": 466
+    }
+  ],
+  "downloads": [
+    {
+      "file": "policy.json",
+      "reference": "lock.json",
+      "match": true
+    },
+    {
+      "file": "download.json",
+      "reference": "locked.json",
+      "match": true
+    },
+    {
+      "file": "download.md",
+      "reference": "locked.md",
+      "match": true
+    }
+  ],
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    }
+  ]
+}

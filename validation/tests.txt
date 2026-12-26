@@ -1,32 +1,39 @@
-
-> boardproof-eda@0.1.0 test
-> node --test tests/*.test.mjs
-
-✔ format: preserves pipes in quoted payload, drops only outer ticket (0.8386ms)
-✔ noise-only: ticket and order changes produce zero semantic diffs (5.7382ms)
-✔ approved value change: exact JSON-pointer whitelist (4.8978ms)
-✔ same value change without policy requires review (4.5065ms)
-✔ locked component movement blocks even when allowed (4.2807ms)
-✔ new network and trace geometry changes require review (4.141ms)
-✔ malformed source blocks gate with line evidence (3.2412ms)
-✔ duplicate IDs cannot silently override evidence (0.3937ms)
-✔ missing index and deleted files are blocking (0.3214ms)
-✔ stale locks fail closed (0.3596ms)
-✔ policy syntax rejects ambiguous glob and missing fields (0.1934ms)
-✔ markdown preserves before/after and scope disclaimer (3.3151ms)
-✔ MCP root path confinement (0.2344ms)
-✔ official blank project includes multiple embedded documents, tombstone records, and empty evar (15.7105ms)
-✔ official historical blink project: end-to-end from 530 actual records (42.4728ms)
-✔ locked parent blocks an indirect footprint attribute substitution in actual upstream input (12.9119ms)
-✔ trace risk includes actual same-net label evidence (11.4247ms)
-✔ CLI integration matches gate exit codes (286.2808ms)
-✔ MCP legacy stdio handshake, tool list, report and denied traversal (68.7391ms)
-✔ offline HTML loads the real project demo, changes cases, and handles invalid policy (77.2375ms)
-ℹ tests 20
+✔ format: preserves pipes in quoted payload, drops only outer ticket (0.8512ms)
+✔ noise-only: ticket and order changes produce zero semantic diffs (5.0717ms)
+✔ approved value change: exact JSON-pointer whitelist (4.6561ms)
+✔ same value change without policy requires review (3.4536ms)
+✔ locked component movement blocks even when allowed (3.033ms)
+✔ new network and trace geometry changes require review (2.8285ms)
+✔ malformed source blocks gate with line evidence (3.6712ms)
+✔ duplicate IDs cannot silently override evidence (0.3828ms)
+✔ missing index and deleted files are blocking (0.3795ms)
+✔ stale locks fail closed (0.3156ms)
+✔ policy syntax rejects ambiguous glob and missing fields (0.2121ms)
+✔ markdown preserves before/after and scope disclaimer (4.5065ms)
+✔ MCP root path confinement (0.3172ms)
+✔ official blank project includes multiple embedded documents, tombstone records, and empty evar (11.797ms)
+✔ official historical blink project: end-to-end from 530 actual records (46.0959ms)
+✔ locked parent blocks an indirect footprint attribute substitution in actual upstream input (14.5049ms)
+✔ trace risk includes actual same-net label evidence (11.7175ms)
+✔ CLI integration matches gate exit codes (246.664ms)
+✔ MCP legacy stdio handshake, tool list, report and denied traversal (59.5987ms)
+✔ a header-only lock wins over exact allowance on a child (2.3218ms)
+✔ reparenting and removing a child of a locked baseline remain blocked (0.6775ms)
+✔ PAD_NET composite IDs inherit the component lock (14.9531ms)
+✔ native snapshots put trace and pad evidence first, retaining both save records (24.0556ms)
+✔ exact approval checks type, source, target and every changed field (9.3759ms)
+✔ legacy fields allow replacements only, never a missing value or tombstone (0.5556ms)
+✔ invalid exact rules or ambiguous pointers are rejected (0.2823ms)
+✔ offline HTML loads the real project demo, changes cases, and handles invalid policy (88.4965ms)
+✔ native quick rules use the same two snapshots, including save metadata (72.6286ms)
+✔ any rule edit invalidates previous PASS and disables every export until rerun (4.078ms)
+✔ concurrent input reads stay separate and stale reads cannot replace new data (36.6362ms)
+✔ unreadable files never leave the previous report exportable (3.477ms)
+ℹ tests 31
 ℹ suites 0
-ℹ pass 20
+ℹ pass 31
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 555.3584
+ℹ duration_ms 505.4692

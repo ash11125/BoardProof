@@ -250,15 +250,16 @@ function compare(before,after,rawPolicy={}) {
   return {schemaVersion:1,engineVersion:VERSION,status:counts.BLOCK?'BLOCK':counts.REVIEW?'REVIEW':'PASS',counts,issues,changes,ignored:{baseline:a.ignored,candidate:b.ignored},stats:{baselineFiles:a.records.size,candidateFiles:b.records.size,baselineRecords:[...a.records.values()].reduce((n,m)=>n+m.size,0),candidateRecords:[...b.records.values()].reduce((n,m)=>n+m.size,0)},scope:'Static semantic comparison only. Does not run native ERC/DRC, prove electrical continuity, or authorize manufacturing.'};
 }
 function markdown(report) {
-  const clean=s=>String(s??'—').replaceAll('|','\\|').replaceAll('\r',' ').replaceAll('\n',' ');
+  const clean=s=>String(s??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('|','\\|').replaceAll('\r',' ').replaceAll('\n',' ');
   const value=v=>clean(JSON.stringify(v));
   const lines=['# BoardProof 改版审计',`门禁结论：**${report.status}**`, `阻断 ${report.counts.BLOCK} · 待复核 ${report.counts.REVIEW} · 明确放行 ${report.counts.PASS}`, '',report.scope,'','## 解析与政策问题'];
+  lines.splice(3,0,'',`引擎 v${report.engineVersion} · 基线 ${report.stats.baselineRecords} 条 · 候选 ${report.stats.candidateRecords} 条`);
   if(!report.issues.length)lines.push('无');
   for(const x of report.issues)lines.push(`- ${clean(x.side)}: ${clean(x.file)}:${clean(x.line)} — ${clean(x.reason)}`);
   lines.push('','## 记录变化','| 等级 | 路径 | 类型 / ID | 操作 | 前 / 后行号 | 规则 |','|---|---|---|---|---|---|');
   for(const c of report.changes)lines.push(`| ${c.severity} | ${clean(c.file)} | ${clean(c.type)} / ${clean(c.id)} | ${c.action} | ${clean(c.beforeLine)} / ${clean(c.afterLine)} | ${c.rule} |`);
   if(!report.changes.length)lines.push('| — | 无语义变化 | — | — | — | — |');
-  for(const c of report.changes){lines.push('',`### ${clean(c.file)} · ${clean(c.type)} / ${clean(c.id)}`,c.reason);for(const f of c.fields)lines.push(`- ${clean(f.path)}: ${f.beforePresent?value(f.before):'(不存在)'} → ${f.afterPresent?value(f.after):'(不存在)'}`);if(c.relatedCount)lines.push(`- One-hop related records: ${c.relatedCount} (up to 20 shown; not connectivity proof)`,...c.related.map(r=>`  - ${r.relation} · ${clean(r.type)} / ${clean(r.id)} (${r.side} line ${r.line})`));}
+  for(const c of report.changes){lines.push('',`### ${clean(c.file)} · ${clean(c.type)} / ${clean(c.id)}`,c.reason);if(c.document)lines.push('- 文档 · '+clean(c.document));if(c.netNames?.length)lines.push('- 相关网络 · '+c.netNames.map(clean).join('、'));for(const f of c.fields)lines.push(`- ${clean(f.path)}: ${f.beforePresent?value(f.before):'(不存在)'} → ${f.afterPresent?value(f.after):'(不存在)'}`);if(c.relatedCount)lines.push(`- One-hop related records: ${c.relatedCount} (up to 20 shown; not connectivity proof)`,...c.related.map(r=>`  - ${r.relation} · ${clean(r.type)} / ${clean(r.id)} (${r.side} line ${r.line})`));}
   lines.push('','## 未纳入范围的文件',`基线：${report.ignored.baseline.map(clean).join(', ')||'无'}`,`候选：${report.ignored.candidate.map(clean).join(', ')||'无'}`,'');
   return lines.join('\n');
 }

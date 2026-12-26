@@ -32,4 +32,27 @@ test('two native exports, same PCB netlist, distinct widths, known DRC and forma
 test('browser downloads = full CLI report, even when filtered',()=>{
  assert.deepEqual(json('download.json'),json('locked.json'));
  assert.equal(read('download.md').trim(),read('locked.md').trim());
+ for(const client of ['browser.json','edge.json']){
+  const result=json(client);
+  assert.deepEqual(result.errors,[]);
+  assert.deepEqual(result.requests,[]);
+  assert.equal(result.downloads.filter(x=>x.match).length,3);
+ }
+});
+test('Inspector listed the tool and returned the same report as the CLI',()=>{
+ const {list,call}=json('inspector.json');
+ assert.equal(list.tools[0].name,'boardproof_compare');
+ assert.equal(call.isError,false);
+ assert.deepEqual(JSON.parse(call.content[0].text),json('locked.json'));
+});
+test('bundled DRC and format summaries agree with the recorded snapshots',()=>{
+ const summary=json('summary.json');
+ assert.equal(summary.engineVersion,json('locked.json').engineVersion);
+ assert.equal(summary.gate,'BLOCK');
+ for(const side of ['before','after']){
+  const raw=json(side+'-drc.json');
+  assert.deepEqual(summary.checks[side].issues,raw.drc.map(({name,count})=>({name,count})));
+  assert.equal(summary.checks[side].width,raw.width);
+  assert.equal(summary.checks[side].formatErrors,json(side+'-format.json').summary.error);
+ }
 });
