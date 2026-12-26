@@ -1,0 +1,37 @@
+{
+  "engineVersion": "0.2.0",
+  "checks": {
+    "before": {
+      "width": 10,
+      "issues": [
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 1
+        },
+        {
+          "name": "Netlist Error",
+          "count": 1
+        }
+      ],
+      "formatErrors": 5
+    },
+    "after": {
+      "width": 12,
+      "issues": [
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 1
+        },
+        {
+          "name": "Netlist Error",
+          "count": 1
+        }
+      ],
+      "formatErrors": 5
+    }
+  },
+  "identicalPCBNetlists": true,
+  "gate": "BLOCK",
+  "rule": "LOCKED_CHANGED",
+  "note": "The lab verifies detection of a deliberate change. Inspect both native result sets independently."
+}
